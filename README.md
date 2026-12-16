@@ -14,11 +14,12 @@
 ## חסר לפני פרסום
 - בדיקת תוכן סופית של בעל העסק.
 
-## Cloudflare Pages
+## Cloudflare Workers
 - מאגר: ALONKIGLER/glbi
 - ענף: main
 - פקודת בנייה: `npm run build`
-- תיקיית פלט: `dist`
+- תיקיית פלט: `dist`, מוגדרת ב־`wrangler.jsonc`
+- פקודת פרסום: `npx wrangler deploy`
 - גרסת Node.js: 22 (מוגדרת גם ב־.node-version)
 - שלושת הסרטונים נמצאים ב־public/videos ונכללים בבנייה.
 
