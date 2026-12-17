@@ -38,53 +38,96 @@ const photoUrl = (file: string) => {
   return imageUrl(__GALLERY_IMAGES__.find(path => path.split('/').pop() === name) ?? name);
 };
 
+const photoSections = gallerySections.map(section => ({
+  ...section,
+  photos: __GALLERY_IMAGES__.filter(path => path.startsWith(section.id + '/') ||
+    (section.id === 'other' && !path.includes('/'))).map((path, index) => {
+    const photo = eventPhotos.find(entry => originalName(entry.file) === path.split('/').pop());
+    return {
+      path,
+      label: photo?.alt ?? section.title + ' — תמונה ' + (index + 1),
+      caption: photo?.caption,
+      cropped: photo?.file === '13.38.06',
+    };
+  }),
+})).filter(section => section.photos.length > 0);
+
+const allGalleryPhotos = photoSections.flatMap(section => section.photos);
+
 function EventPhotoGallery() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [preview, setPreview] = useState<{ path: string; label: string } | null>(null);
+  const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const preview = activeIndex === null ? null : allGalleryPhotos[activeIndex];
+  const photoCount = allGalleryPhotos.length;
 
-  function openPreview(path: string, label: string) {
-    setPreview({ path, label });
-    dialog.current?.showModal();
+  function movePhoto(step: number) {
+    setActiveIndex(index => index === null ? null : (index + step + photoCount) % photoCount);
   }
 
-  const sections = gallerySections.map(section => ({
-    ...section,
-    images: __GALLERY_IMAGES__.filter(path => path.startsWith(section.id + '/') ||
-      (section.id === 'other' && !path.includes('/'))),
-  })).filter(section => section.images.length > 0);
-
   return <>
-  {sections.map(section => (
-    <section className="photo-category" key={section.id} aria-labelledby={'gallery-' + section.id}>
-      <h3 id={'gallery-' + section.id} dir="auto">{section.title}</h3>
-      <div className="gallery-grid">
-        {section.images.map((path, index) => {
-          const photo = eventPhotos.find(entry => originalName(entry.file) === path.split('/').pop());
-          const label = photo?.alt ?? section.title + ' — תמונה ' + (index + 1);
-          return (
-            <figure key={path} className={photo?.file === '13.38.06' ? 'cropped-photo' : undefined}>
+    {photoSections.map(section => (
+      <section className="photo-category" key={section.id} aria-labelledby={'gallery-' + section.id}>
+        <h3 id={'gallery-' + section.id} dir="auto">{section.title}</h3>
+        <div className="gallery-grid">
+          {section.photos.map(photo => (
+            <figure key={photo.path} className={photo.cropped ? 'cropped-photo' : undefined}>
               <button type="button" className="photo-trigger" aria-haspopup="dialog"
-                aria-label={'הגדלת תמונה: ' + label} onClick={() => openPreview(path, label)}>
-                <img src={imageUrl(path)} alt={label} loading="lazy" width="800" height="650" />
+                aria-label={'הגדלת תמונה: ' + photo.label} onClick={() => {
+                  setActiveIndex(allGalleryPhotos.indexOf(photo));
+                  dialog.current?.showModal();
+                }}>
+                <img src={imageUrl(photo.path)} alt={photo.label} loading="lazy" width="800" height="650" />
               </button>
-              {photo && <figcaption>{photo.caption}</figcaption>}
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
             </figure>
-          );
-        })}
+          ))}
+        </div>
+      </section>
+    ))}
+    <dialog ref={dialog} className="photo-preview" aria-label="תמונה מוגדלת"
+      onClose={() => {
+        swipeStart.current = null;
+        setActiveIndex(null);
+      }}
+      onClick={event => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      onKeyDown={event => {
+        if (photoCount < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        movePhoto(event.key === 'ArrowLeft' ? 1 : -1);
+      }}>
+      <div className="photo-preview-content">
+        <button type="button" className="photo-preview-close" aria-label="סגירת תמונה"
+          autoFocus onClick={() => dialog.current?.close()}>×</button>
+        {preview && <img src={imageUrl(preview.path)} alt={preview.label} draggable={false}
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0 || photoCount < 2) return;
+            swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerUp={event => {
+            const start = swipeStart.current;
+            if (!start || start.id !== event.pointerId) return;
+            swipeStart.current = null;
+            const x = event.clientX - start.x;
+            const y = event.clientY - start.y;
+            // Gallery order follows the direction of reading in Hebrew.
+            if (Math.abs(x) >= 42 && Math.abs(x) > Math.abs(y) * 1.4) movePhoto(x > 0 ? 1 : -1);
+          }}
+          onPointerCancel={() => { swipeStart.current = null; }} />}
+        {preview && photoCount > 1 && <>
+          <button type="button" className="photo-preview-arrow photo-preview-previous"
+            aria-label="התמונה הקודמת" onClick={() => movePhoto(-1)}><span aria-hidden="true">❯</span></button>
+          <button type="button" className="photo-preview-arrow photo-preview-next"
+            aria-label="התמונה הבאה" onClick={() => movePhoto(1)}><span aria-hidden="true">❮</span></button>
+        </>}
+        {activeIndex !== null && <span className="photo-preview-count" role="status">
+          {activeIndex + 1} מתוך {photoCount}
+        </span>}
       </div>
-    </section>
-  ))}
-  <dialog ref={dialog} className="photo-preview" aria-label="תמונה מוגדלת"
-    onClose={() => setPreview(null)}
-    onClick={event => {
-      if (event.target === event.currentTarget) event.currentTarget.close();
-    }}>
-    <div className="photo-preview-content">
-      <button type="button" className="photo-preview-close" aria-label="סגירת תמונה"
-        autoFocus onClick={() => dialog.current?.close()}>×</button>
-      {preview && <img src={imageUrl(preview.path)} alt={preview.label} />}
-    </div>
-  </dialog>
+    </dialog>
   </>;
 }
 
