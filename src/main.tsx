@@ -19,7 +19,54 @@ const eventPhotos = [
  {file:'13.38.04',alt:'תצוגת כלים מרוקאיים זהובים לצד בדים ושולחן מעוצב',caption:'מסורת בכל פינה'}
 ];
 const eventVideos: string[] = ["WhatsApp Video 2026-12-16 at 13.38.30.mp4", "WhatsApp Video 2026-12-16 at 13.39.03.mp4", "WhatsApp Video 2026-12-16 at 13.39.40.mp4"];
-const photoUrl=(file:string)=>`/images/events/${encodeURIComponent(`WhatsApp Image 2026-12-16 at ${file}.jpeg`)}`;
+declare const __GALLERY_IMAGES__: string[];
+
+const gallerySections = [
+  { id: 'white-gold', title: 'White Gold' },
+  { id: 'gold', title: 'Gold' },
+  { id: 'white-style', title: 'White Style' },
+  { id: 'other', title: 'שאר התמונות' },
+];
+
+const imageUrl = (path: string) => '/images/events/' + path.split('/').map(encodeURIComponent).join('/');
+const originalName = (file: string) => {
+  if (file === '13.38.06') return 'WhatsApp Image 2026-12-17 at 09.45.57.jpeg';
+  return 'WhatsApp Image 2026-12-16 at ' + file + '.jpeg';
+};
+const photoUrl = (file: string) => {
+  const name = originalName(file);
+  return imageUrl(__GALLERY_IMAGES__.find(path => path.split('/').pop() === name) ?? name);
+};
+
+function EventPhotoGallery() {
+  const sections = gallerySections.map(section => ({
+    ...section,
+    images: __GALLERY_IMAGES__.filter(path => path.startsWith(section.id + '/') ||
+      (section.id === 'other' && !path.includes('/'))),
+  })).filter(section => section.images.length > 0);
+
+  return sections.map(section => (
+    <section className="photo-category" key={section.id} aria-labelledby={'gallery-' + section.id}>
+      <h3 id={'gallery-' + section.id} dir="auto">{section.title}</h3>
+      <div className="gallery-grid">
+        {section.images.map((path, index) => {
+          const photo = eventPhotos.find(entry => originalName(entry.file) === path.split('/').pop());
+          const label = photo?.alt ?? section.title + ' — תמונה ' + (index + 1);
+          return (
+            <figure key={path} className={photo?.file === '13.38.06' ? 'cropped-photo' : undefined}>
+              <a href={imageUrl(path)} target="_blank" rel="noopener noreferrer"
+                aria-label={'פתיחת תמונה: ' + label + ' (בלשונית חדשה)'}>
+                <img src={imageUrl(path)} alt={label} loading="lazy" width="800" height="650" />
+              </a>
+              {photo && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  ));
+}
+
 function App(){const [menu,setMenu]=useState(false);const [selected,setSelected]=useState(0);const [name,setName]=useState('');const [date,setDate]=useState('');const [detail,setDetail]=useState('');
 useEffect(()=>{
  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,7 +99,7 @@ return <><a className="skip" href="#main">דילוג לתוכן</a><header><a cl
 <div className="ribbon" aria-hidden="true">אהבה לפרטים <b>✧</b> עושר של מסורת <b>✧</b> אלגנטיות מרוקאית <b>✧</b> חינה עם נוכחות <b>✧</b> אהבה לפרטים</div>
 <section id="about" className="about section-wrap"><div><span className="eyebrow">נעים להכיר, הג׳לביה</span><h2>שורשים של מסורת.<br/><em>חגיגה שהיא אתם.</em></h2></div><div className="about-text"><p>יש משהו בחינה מרוקאית שאי אפשר להסביר. החום, הצבע, ההתרגשות. התחושה שברגע אחד, כל האהובים שלכם הופכים לחלק מאותו סיפור.</p><p>בהג׳לביה אנחנו מתמחים בהפקת אירועי חינה יוקרתיים שמכבדים את המסורת ומרימים את האווירה לרמה אחרת. תפאורה עשירה, עיצוב מדויק ותפעול חלק — כדי שאתם תוכלו פשוט להיות ברגע.</p><span className="signature">המסורת שלנו. הסיפור שלכם.</span></div></section>
 <section id="experience" className="experience section-wrap"><div className="section-heading"><div><span className="eyebrow">מהכניסה ועד החינה</span><h2>כל מה שהופך ערב<br/><em>לחגיגה מרוקאית.</em></h2></div><p>שישה עולמות של עיצוב ואווירה.<br/>סיפור אחד שמחבר ביניהם — שלכם.</p></div><div className="service-grid">{services.map((s,i)=><button key={s.sub} onClick={()=>setSelected(i)} className={`service ${selected===i?'active':''}`} aria-pressed={selected===i}><span className="service-symbol" aria-hidden="true">{s.symbol}</span><span className="service-sub">{s.sub}</span><h3>{s.name}</h3><span className="service-text">{s.text}</span><span className="service-bottom">{selected===i?'במרכז החוויה שלכם':'לגלות את הפרטים'} <span aria-hidden="true">✧</span></span></button>)}</div><div className="selected-note" aria-live="polite"><span>במרכז החוויה</span><strong>{services[selected].sub}</strong><p>{services[selected].text}</p></div></section>
-<section id="gallery" className="gallery section-wrap"><div className="section-heading"><div><span className="eyebrow">רגעים מהאירועים שלנו</span><h2>ככה נראית<br/><em>החגיגה של הג׳לביה.</em></h2></div><p>העיצוב, האווירה והפרטים מקרוב.<br/>לחצו על תמונה לצפייה בגודל מלא.</p></div><div className="gallery-grid">{eventPhotos.map(photo=><figure key={photo.file}><a href={photoUrl(photo.file)} target="_blank" rel="noopener noreferrer" aria-label={`פתיחת תמונה: ${photo.alt} (בלשונית חדשה)`}><img src={photoUrl(photo.file)} alt={photo.alt} loading="lazy" width="800" height="650"/></a><figcaption>{photo.caption}</figcaption></figure>)}</div><div className="video-heading"><span className="eyebrow">החגיגה בתנועה</span><h3>קצת מהאווירה, בווידאו.</h3><p>בחרו סרטון ולחצו לניגון.</p></div><div className="video-grid">{eventVideos.map((file,index)=><figure key={file}><video controls playsInline preload="metadata" aria-label={`סרטון מהאירועים של הג׳לביה ${index+1}`} onPlay={event=>{document.querySelectorAll('video').forEach(video=>{if(video!==event.currentTarget) video.pause()})}}><source src={`/videos/${encodeURIComponent(file)}#t=0.1`} type="video/mp4"/>הדפדפן אינו תומך בניגון וידאו. <a href={`/videos/${encodeURIComponent(file)}`}>פתיחת הסרטון</a></video><figcaption>מהאירועים של הג׳לביה <span>וידאו</span></figcaption></figure>)}</div></section>
+<section id="gallery" className="gallery section-wrap"><div className="section-heading"><div><span className="eyebrow">רגעים מהאירועים שלנו</span><h2>ככה נראית<br/><em>החגיגה של הג׳לביה.</em></h2></div><p>העיצוב, האווירה והפרטים מקרוב.<br/>לחצו על תמונה לצפייה בגודל מלא.</p></div><EventPhotoGallery/><div className="video-heading"><span className="eyebrow">החגיגה בתנועה</span><h3>קצת מהאווירה, בווידאו.</h3><p>בחרו סרטון ולחצו לניגון.</p></div><div className="video-grid">{eventVideos.map((file,index)=><figure key={file}><video controls playsInline preload="metadata" aria-label={`סרטון מהאירועים של הג׳לביה ${index+1}`} onPlay={event=>{document.querySelectorAll('video').forEach(video=>{if(video!==event.currentTarget) video.pause()})}}><source src={`/videos/${encodeURIComponent(file)}#t=0.1`} type="video/mp4"/>הדפדפן אינו תומך בניגון וידאו. <a href={`/videos/${encodeURIComponent(file)}`}>פתיחת הסרטון</a></video><figcaption>מהאירועים של הג׳לביה <span>וידאו</span></figcaption></figure>)}</div></section>
 <section id="details" className="details"><div className="detail-art"><img className="detail-photo" src={photoUrl(eventPhotos[1].file)} alt={eventPhotos[1].alt} width="1536" height="2048" loading="lazy"/></div><div className="detail-copy"><span className="eyebrow">היופי נמצא בחיבור</span><h2>עשיר במסורת.<br/><em>מדויק עד הפרט האחרון.</em></h2><p>קשת שמקבלת את פני האורחים. בד שמוסיף עומק. תלבושת שנותנת לרגע משמעות. אצלנו, כל פרט הוא חלק מהתמונה השלמה.</p><div className="detail-lines"><div><span>האווירה</span><p>חמה, חגיגית ומלאת נוכחות</p></div><div><span>השפה העיצובית</span><p>בין עושר קלאסי לאלגנטיות מודרנית</p></div><div><span>המחשבה מאחורי הכול</span><p>להתאים את החלל לסיפור שלכם</p></div></div></div></section>
 <section id="contact" className="contact section-wrap"><div><span className="eyebrow">כאן מתחיל הסיפור שלכם</span><h2>נדמיין יחד<br/><em>את הרגע שלכם?</em></h2><p>ספרו קצת על החינה שאתם חולמים עליה.</p><img className="contact-logo" src="/images/logo/logo.jpeg" alt="הג׳לביה — הפקות אירועי חינה" width="240" height="240" loading="lazy"/><div className="contact-info"><p>איתי · הג׳לביה הפקות אירועי חינה</p><a href="tel:0538888398" dir="ltr">053-888-8398</a><p>כתובת המשרד: שחף 6, קריית עקרון / בילו</p><a className="contact-whatsapp" href="https://wa.me/972538888398" target="_blank" rel="noopener noreferrer">לשיחה עם איתי בוואטסאפ</a></div></div><form onSubmit={e=>{e.preventDefault();openWhatsApp()}}><label htmlFor="name">איך קוראים לכם?</label><input id="name" autoComplete="name" required maxLength={100} value={name} onChange={e=>setName(e.target.value)} placeholder="השם שלכם"/><label htmlFor="date">מתי חוגגים? <span>(אם כבר בחרתם תאריך)</span></label><input id="date" type="date" value={date} onChange={e=>setDate(e.target.value)}/><label htmlFor="detail">מה אתם מדמיינים?</label><textarea id="detail" rows={3} maxLength={2000} value={detail} onChange={e=>setDetail(e.target.value)} placeholder="האווירה, העיצוב וכל מה שחשוב לכם…"/><button className="button gold" type="submit">פתיחת הפנייה בוואטסאפ</button><p className="form-status" role="status">ההודעה תיפתח בוואטסאפ לאיתי. השליחה תתבצע רק לאחר אישור שלכם בוואטסאפ.</p></form></section>
 </main><footer><a className="brand" href="#"><img className="brand-logo" src="/images/logo/logo.jpeg" alt="לוגו הג׳לביה" width="72" height="72"/><span>הג׳לביה<small>הפקות חינה מרוקאיות</small></span></a><p>המסורת המרוקאית הקסומה. יוקרה, עיצוב וסטייל.</p><a href="#main">בחזרה למעלה ⌃</a></footer></>}

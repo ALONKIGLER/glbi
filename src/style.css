@@ -52,8 +52,8 @@
 /* Hide the white border embedded in the supplied throne photo. */
 .hero-photo-frame{overflow:hidden;border-radius:48% 48% 2px 2px;box-shadow:0 0 0 1px #b48a4a55,0 30px 60px #0004}
 .hero-photo-frame .hero-photo{border-radius:0;box-shadow:none;transform:scale(1.09)}
-.gallery-grid figure:first-child img{transform:scale(1.09)}
-.gallery-grid figure:first-child a:hover img{transform:scale(1.12)}
+.gallery-grid .cropped-photo img{transform:scale(1.09)}
+.gallery-grid .cropped-photo a:hover img{transform:scale(1.12)}
 
 /* Hebrew typography */
 :root{font-size:16px;line-height:1.85}
@@ -123,3 +123,11 @@ nav a{position:relative}nav a:after{content:'';position:absolute;inset:auto 0 -7
 form .button{background:#96263b;border-color:#c49b58;color:#fff0d3}form .button:hover{background:#af3349}
 .hero-photo-frame{box-shadow:0 0 0 2px #d7ac66,0 0 0 7px #76263888,0 25px 65px #0005}
 @media(max-width:680px){.hero-section:before{background-size:380px 380px;opacity:.63;mask-image:linear-gradient(#000 0%,#000b 45%,transparent 80%);-webkit-mask-image:linear-gradient(#000 0%,#000b 45%,transparent 80%)}.hero-copy:before{inset:-12px -10px;background:radial-gradient(ellipse,#241c17ee 10%,#241c1799 58%,transparent 78%)}.about:before,.contact:before{opacity:.24}}
+
+.photo-category + .photo-category { margin-top: 3rem; }
+.photo-category h3 {
+  color: #f0c16d;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  margin: 0 0 1rem;
+  text-align: right;
+}
