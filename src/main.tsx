@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
 
@@ -39,13 +39,22 @@ const photoUrl = (file: string) => {
 };
 
 function EventPhotoGallery() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [preview, setPreview] = useState<{ path: string; label: string } | null>(null);
+
+  function openPreview(path: string, label: string) {
+    setPreview({ path, label });
+    dialog.current?.showModal();
+  }
+
   const sections = gallerySections.map(section => ({
     ...section,
     images: __GALLERY_IMAGES__.filter(path => path.startsWith(section.id + '/') ||
       (section.id === 'other' && !path.includes('/'))),
   })).filter(section => section.images.length > 0);
 
-  return sections.map(section => (
+  return <>
+  {sections.map(section => (
     <section className="photo-category" key={section.id} aria-labelledby={'gallery-' + section.id}>
       <h3 id={'gallery-' + section.id} dir="auto">{section.title}</h3>
       <div className="gallery-grid">
@@ -54,17 +63,29 @@ function EventPhotoGallery() {
           const label = photo?.alt ?? section.title + ' — תמונה ' + (index + 1);
           return (
             <figure key={path} className={photo?.file === '13.38.06' ? 'cropped-photo' : undefined}>
-              <a href={imageUrl(path)} target="_blank" rel="noopener noreferrer"
-                aria-label={'פתיחת תמונה: ' + label + ' (בלשונית חדשה)'}>
+              <button type="button" className="photo-trigger" aria-haspopup="dialog"
+                aria-label={'הגדלת תמונה: ' + label} onClick={() => openPreview(path, label)}>
                 <img src={imageUrl(path)} alt={label} loading="lazy" width="800" height="650" />
-              </a>
+              </button>
               {photo && <figcaption>{photo.caption}</figcaption>}
             </figure>
           );
         })}
       </div>
     </section>
-  ));
+  ))}
+  <dialog ref={dialog} className="photo-preview" aria-label="תמונה מוגדלת"
+    onClose={() => setPreview(null)}
+    onClick={event => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    }}>
+    <div className="photo-preview-content">
+      <button type="button" className="photo-preview-close" aria-label="סגירת תמונה"
+        autoFocus onClick={() => dialog.current?.close()}>×</button>
+      {preview && <img src={imageUrl(preview.path)} alt={preview.label} />}
+    </div>
+  </dialog>
+  </>;
 }
 
 function App(){const [menu,setMenu]=useState(false);const [selected,setSelected]=useState(0);const [name,setName]=useState('');const [date,setDate]=useState('');const [detail,setDetail]=useState('');
