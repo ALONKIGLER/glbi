@@ -142,14 +142,14 @@ useEffect(()=>{
    const element=entry.target as HTMLElement;
    const index=Number(element.dataset.motionOrder||0);
    animations.push(element.animate([
-    {opacity:0,transform:'translateY(22px)'},
-    {opacity:1,transform:'translateY(0)'}
-   ],{duration:800,delay:index*75,easing:'cubic-bezier(.22,1,.36,1)'}));
+    {opacity:.65},
+    {opacity:1}
+   ],{duration:400,delay:index*45,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}));
    observer.unobserve(element);
   });
  },{threshold:0.08});
- document.querySelectorAll<HTMLElement>('.hero-copy > *, .hero-art, .about > div, .section-heading, .service, .gallery-grid figure, .video-grid figure, .detail-art, .detail-copy, .contact > div, .contact form').forEach(element=>{
-  if(element.parentElement?.matches('.hero-copy, .service-grid, .gallery-grid, .video-grid')) element.dataset.motionOrder=String(Array.from(element.parentElement.children).indexOf(element)%3);
+ document.querySelectorAll<HTMLElement>('.hero-copy > *, .about > div, .section-heading, .service, .detail-copy, .contact form').forEach(element=>{
+  if(element.parentElement?.matches('.hero-copy, .service-grid')) element.dataset.motionOrder=String(Array.from(element.parentElement.children).indexOf(element)%3);
   observer.observe(element);
  });
  const stop=()=>{if(motion.matches){observer.disconnect();animations.forEach(animation=>animation.cancel())}};
